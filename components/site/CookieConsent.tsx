@@ -4,9 +4,12 @@ import { useEffect, useState } from "react";
 import Bi from "@/components/site/Bi";
 
 const KEY = "cookie-consent";
-const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
+const GA_ID = "G-JLJXNC9FWD";
 
-type DataLayerWindow = Window & { dataLayer?: unknown[] };
+type GtagWindow = Window & {
+  dataLayer?: unknown[];
+  gtag?: (...args: unknown[]) => void;
+};
 
 export default function CookieConsent() {
   const [choice, setChoice] = useState<string | null>(null);
@@ -21,19 +24,23 @@ export default function CookieConsent() {
     setReady(true);
   }, []);
 
-  // Load Google Tag Manager only after the visitor accepted.
+  // Load Google Analytics (gtag.js) only after the visitor accepted.
   useEffect(() => {
-    if (choice !== "granted" || !GTM_ID) return;
-    if (document.getElementById("gtm-script")) return;
+    if (choice !== "granted") return;
+    if (document.getElementById("ga-script")) return;
 
-    const w = window as DataLayerWindow;
+    const w = window as GtagWindow;
     w.dataLayer = w.dataLayer || [];
-    w.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+    w.gtag = function gtag(...args: unknown[]) {
+      w.dataLayer!.push(args);
+    };
+    w.gtag("js", new Date());
+    w.gtag("config", GA_ID);
 
     const s = document.createElement("script");
-    s.id = "gtm-script";
+    s.id = "ga-script";
     s.async = true;
-    s.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
     document.head.appendChild(s);
   }, [choice]);
 
