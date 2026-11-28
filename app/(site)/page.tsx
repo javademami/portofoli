@@ -540,6 +540,8 @@ export default function Home() {
         </div>
       </section>
 
+      <FeaturedProducts />
+
       {/* Projects: hover-expanding strip */}
       <section className="py-24 bg-[#0B0D13] text-white" id="projects">
         <div className="max-w-7xl mx-auto px-6">
@@ -579,7 +581,7 @@ export default function Home() {
         </div>
       </section>
 
-      <FeaturedProducts />
+
 
   {/* Experience and reviews */}
       <section className="py-24 bg-zinc-50 border-t border-zinc-100" id="experience">
