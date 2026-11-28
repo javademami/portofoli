@@ -1,9 +1,10 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import AdminNavbarLink from "@/components/AdminNavbarLink";
 import { useLang } from "@/components/site/LanguageContext";
 import { SITE_T } from "@/components/site/siteStrings";
+import { FA_SITE_T } from "@/components/site/faStrings";
 
 const LEGAL = {
   en: { terms: "Terms of Sale", privacy: "Privacy", refund: "Refunds" },
@@ -12,8 +13,8 @@ const LEGAL = {
 
 export default function SiteFooter() {
   const { lang } = useLang();
-  const t = SITE_T[lang];
-  const legal = LEGAL[lang];
+  const t = lang === "fa" ? FA_SITE_T : SITE_T[lang];
+  const legal = LEGAL[lang === "fa" ? "en" : lang];
   const linkClass = "hover:text-white transition-colors";
 
   return (

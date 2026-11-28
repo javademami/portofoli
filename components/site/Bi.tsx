@@ -1,10 +1,12 @@
-﻿"use client";
+"use client";
 
 import type { ReactNode } from "react";
 import { useLang } from "@/components/site/LanguageContext";
 
-// Shows the English or Swedish version depending on the language chosen on the site.
-export default function Bi({ en, sv }: { en: ReactNode; sv: ReactNode }) {
+// en and sv are required. fa is optional and falls back to English until it is written.
+export default function Bi({ en, sv, fa }: { en: ReactNode; sv: ReactNode; fa?: ReactNode }) {
   const { lang } = useLang();
-  return <>{lang === "sv" ? sv : en}</>;
+  if (lang === "sv") return <>{sv}</>;
+  if (lang === "fa") return <>{fa ?? en}</>;
+  return <>{en}</>;
 }

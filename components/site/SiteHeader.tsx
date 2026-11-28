@@ -8,10 +8,11 @@ import CartLink from "@/components/site/CartLink";
 import ThemeToggle from "@/components/site/ThemeToggle";
 import { useLang, type Lang } from "@/components/site/LanguageContext";
 import { SITE_T } from "@/components/site/siteStrings";
+import { FA_SITE_T } from "@/components/site/faStrings";
 
 export default function SiteHeader({ isSignedIn }: { isSignedIn: boolean }) {
   const { lang, setLang } = useLang();
-  const t = SITE_T[lang];
+  const t = lang === "fa" ? FA_SITE_T : SITE_T[lang];
   const [open, setOpen] = useState(false);
   const linkClass = "text-zinc-400 hover:text-white transition-colors";
   const cartLabel = lang === "sv" ? "Varukorg" : "Cart";
@@ -52,7 +53,7 @@ export default function SiteHeader({ isSignedIn }: { isSignedIn: boolean }) {
         <div className="flex items-center gap-3">
           <ThemeToggle />
           <div className="flex items-center rounded-full border border-white/15 p-0.5 text-[11px] font-bold">
-            {(["en", "sv"] as Lang[]).map((l) => (
+            {(["en", "sv", "fa"] as Lang[]).map((l) => (
               <button
                 key={l}
                 type="button"
@@ -62,7 +63,7 @@ export default function SiteHeader({ isSignedIn }: { isSignedIn: boolean }) {
                   lang === l ? "bg-amber-500 text-black" : "text-zinc-400 hover:text-white"
                 }`}
               >
-                {l.toUpperCase()}
+                {l === "fa" ? "فا" : l.toUpperCase()}
               </button>
             ))}
           </div>

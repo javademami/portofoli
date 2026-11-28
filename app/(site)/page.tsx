@@ -305,7 +305,7 @@ export default function Home() {
   const photoRef = useRef<HTMLDivElement>(null);
   const reviewTrackRef = useRef<HTMLDivElement>(null);
 
-  const t = T[lang];
+  const t = T[lang === "fa" ? "en" : lang];
   const cvHref = lang === "en" ? "/v8e.pdf" : "/v8.pdf";
 
   useEffect(() => {

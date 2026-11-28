@@ -1,4 +1,4 @@
-﻿@import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap");
 @import "tailwindcss";
 
 body {
@@ -132,3 +132,10 @@ html[data-theme="light"] .bg-zinc-950 { background-color: #ffffff; }
 html[data-theme="light"] [class*="bg-[#0D1017]"],
 html[data-theme="light"] [class*="bg-[#161B26]"],
 html[data-theme="light"] [class*="bg-[#11141D]"] { box-shadow: 0 10px 30px -18px rgba(15, 23, 42, 0.25); border: 1px solid rgba(15, 23, 42, 0.1); }
+/* Persian mode: every text element uses Vazirmatn */
+html[dir="rtl"],
+html[dir="rtl"] *,
+html[dir="rtl"] *::before,
+html[dir="rtl"] *::after {
+  font-family: "Vazirmatn", system-ui, sans-serif !important;
+}
