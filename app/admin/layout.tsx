@@ -11,6 +11,7 @@ const NAV = [
   { href: "/admin/coupons", label: "کدهای تخفیف", icon: "％" },
   { href: "/admin/collections", label: "مجموعه‌ها", icon: "▦" },
   { href: "/admin/social", label: "شبکه‌های اجتماعی", icon: "◎" },
+  { href: "/admin/analytics", label: "تحلیل سایت", icon: "▲" },
   { href: "/admin/tickets", label: "پشتیبانی", icon: "✉" },
   { href: "/admin/posts", label: "پست‌های وبلاگ", icon: "✎" },
 ];
