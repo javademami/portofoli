@@ -1,3 +1,4 @@
+import CookieConsent from "@/components/site/CookieConsent";
 import { Analytics } from "@vercel/analytics/react";
 import type { Metadata } from "next";
 import { Inter, Dancing_Script, Fira_Code } from "next/font/google";
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <body className="antialiased text-slate-800 bg-white selection:bg-amber-400 selection:text-slate-900">
           {children}
                 <Analytics />
+              <CookieConsent />
       </body>
       </html>
     </ClerkProvider>
