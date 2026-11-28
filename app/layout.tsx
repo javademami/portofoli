@@ -1,4 +1,5 @@
-﻿import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/react";
+import type { Metadata } from "next";
 import { Inter, Dancing_Script, Fira_Code } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css"; // 👈 این خط نباید حذف شود
@@ -20,7 +21,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <html lang="en" className={`scroll-smooth ${inter.variable} ${dancing.variable} ${fira.variable}`}>
         <body className="antialiased text-slate-800 bg-white selection:bg-amber-400 selection:text-slate-900">
           {children}
-        </body>
+                <Analytics />
+      </body>
       </html>
     </ClerkProvider>
   );
