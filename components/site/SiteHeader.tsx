@@ -1,10 +1,11 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useState } from "react";
 import { SignInButton, UserButton } from "@clerk/nextjs";
 import AdminNavbarLink from "@/components/AdminNavbarLink";
 import CartLink from "@/components/site/CartLink";
+import ThemeToggle from "@/components/site/ThemeToggle";
 import { useLang, type Lang } from "@/components/site/LanguageContext";
 import { SITE_T } from "@/components/site/siteStrings";
 
@@ -49,6 +50,7 @@ export default function SiteHeader({ isSignedIn }: { isSignedIn: boolean }) {
         </nav>
 
         <div className="flex items-center gap-3">
+          <ThemeToggle />
           <div className="flex items-center rounded-full border border-white/15 p-0.5 text-[11px] font-bold">
             {(["en", "sv"] as Lang[]).map((l) => (
               <button

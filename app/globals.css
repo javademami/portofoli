@@ -44,3 +44,91 @@ body {
   font-family: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
 }
 
+
+/* ===== Light theme (active when <html data-theme="light">) ===== */
+html[data-theme="light"] body { background-color: #ffffff; color: #1f2937; }
+html[data-theme="light"] .bg-\[\#0B0D13\],
+html[data-theme="light"] .bg-\[\#0B0D13\]\/90,
+html[data-theme="light"] .bg-zinc-950 { background-color: #ffffff; }
+html[data-theme="light"] .bg-white\/5,
+html[data-theme="light"] .bg-white\/\[0\.03\],
+html[data-theme="light"] .bg-white\/\[0\.04\] { background-color: rgba(15, 23, 42, 0.04); }
+html[data-theme="light"] .border-white\/5,
+html[data-theme="light"] .border-white\/10,
+html[data-theme="light"] .border-white\/15,
+html[data-theme="light"] .border-white\/20 { border-color: rgba(15, 23, 42, 0.12); }
+html[data-theme="light"] .text-white:not(.bg-zinc-900):not(.bg-blue-500):not(.bg-amber-500),
+html[data-theme="light"] .hover\:text-white:hover { color: #111827; }
+html[data-theme="light"] .text-white\/80 { color: rgba(17, 24, 39, 0.8); }
+html[data-theme="light"] .text-white\/70 { color: rgba(17, 24, 39, 0.7); }
+html[data-theme="light"] .text-white\/60 { color: rgba(17, 24, 39, 0.6); }
+html[data-theme="light"] .text-white\/50 { color: rgba(17, 24, 39, 0.5); }
+html[data-theme="light"] .text-white\/40 { color: rgba(17, 24, 39, 0.45); }
+html[data-theme="light"] .text-zinc-400 { color: #6b7280; }
+html[data-theme="light"] .text-zinc-200 { color: #374151; }
+/* ===== Light theme fixes, round 2 ===== */
+html[data-theme="light"] [class*="bg-[#0B0D13]"],
+html[data-theme="light"] [class*="bg-[#11141c]"] { background-color: #ffffff; }
+html[data-theme="light"] [class*="bg-[#11141c]"],
+html[data-theme="light"] [class*="bg-[#0B0D13]/95"] { box-shadow: 0 10px 30px -15px rgba(15, 23, 42, 0.25); border: 1px solid rgba(15, 23, 42, 0.1); }
+html[data-theme="light"] .text-amber-400,
+html[data-theme="light"] .text-amber-300,
+html[data-theme="light"] .hover\:text-amber-400:hover { color: #b45309; }
+html[data-theme="light"] .text-white\/75 { color: rgba(17, 24, 39, 0.75); }
+html[data-theme="light"] .text-white\/65 { color: rgba(17, 24, 39, 0.65); }
+html[data-theme="light"] .text-white\/30,
+html[data-theme="light"] .text-white\/20 { color: rgba(17, 24, 39, 0.25); }
+html[data-theme="light"] .text-zinc-300 { color: #4b5563; }
+html[data-theme="light"] .hover\:text-amber-300:hover { color: #b45309; }
+/* ===== Site palette variables used by product pages ===== */
+:root {
+  --page: #090d19;
+  --surface: #111827;
+  --surface-2: #171f31;
+  --surface-3: #202b42;
+  --border: rgba(255, 255, 255, 0.1);
+  --text: #f8fafc;
+  --muted: #a1a8bb;
+}
+html[data-theme="light"] {
+  --page: #f5f7ff;
+  --surface: #ffffff;
+  --surface-2: #f1f4ff;
+  --surface-3: #e9eeff;
+  --border: #dce3fb;
+  --text: #101a42;
+  --muted: #59658c;
+}
+/* ===== Header: keep labels on one line and spacing tight ===== */
+header a, header button { white-space: nowrap; }
+header nav { gap: 1.25rem !important; }
+/* ===== Light theme: text tokens used on dashboard, purchases and checkout ===== */
+html[data-theme="light"] [class*="text-white/"] { color: rgba(17, 24, 39, 0.75); }
+html[data-theme="light"] .text-slate-100,
+html[data-theme="light"] .text-slate-200,
+html[data-theme="light"] .text-zinc-100,
+html[data-theme="light"] .text-zinc-200,
+html[data-theme="light"] .text-gray-100,
+html[data-theme="light"] .text-gray-200,
+html[data-theme="light"] .text-neutral-100,
+html[data-theme="light"] .text-neutral-200 { color: #111827; }
+html[data-theme="light"] .text-slate-300,
+html[data-theme="light"] .text-gray-300,
+html[data-theme="light"] .text-neutral-300 { color: #374151; }
+html[data-theme="light"] .text-slate-400,
+html[data-theme="light"] .text-gray-400,
+html[data-theme="light"] .text-neutral-400 { color: #6b7280; }
+/* ===== Light theme: amber and yellow text on light warning boxes ===== */
+html[data-theme="light"] .text-amber-100,
+html[data-theme="light"] .text-amber-200,
+html[data-theme="light"] .text-yellow-100,
+html[data-theme="light"] .text-yellow-200,
+html[data-theme="light"] .text-yellow-300 { color: #92400e; }
+/* ===== Light theme: dark section backgrounds on home and contact ===== */
+html[data-theme="light"] [class*="bg-[#0D1017]"],
+html[data-theme="light"] [class*="bg-[#161B26]"],
+html[data-theme="light"] [class*="bg-[#11141D]"],
+html[data-theme="light"] .bg-zinc-950 { background-color: #ffffff; }
+html[data-theme="light"] [class*="bg-[#0D1017]"],
+html[data-theme="light"] [class*="bg-[#161B26]"],
+html[data-theme="light"] [class*="bg-[#11141D]"] { box-shadow: 0 10px 30px -18px rgba(15, 23, 42, 0.25); border: 1px solid rgba(15, 23, 42, 0.1); }

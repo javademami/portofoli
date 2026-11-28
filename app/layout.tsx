@@ -20,6 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <ClerkProvider>
       <html lang="en" className={`scroll-smooth ${inter.variable} ${dancing.variable} ${fira.variable}`}>
+        <head><script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}" }} /></head>
         <body className="antialiased text-slate-800 bg-white selection:bg-amber-400 selection:text-slate-900">
           {children}
                 <Analytics />

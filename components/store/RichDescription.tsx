@@ -59,7 +59,7 @@ export default function RichDescription({ text }: { text: string }) {
 
   return (
     <div
-      className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition duration-300 hover:border-amber-400/30 sm:p-8"
+      className="transition duration-300"
       style={{ animation: "rd-reveal 500ms ease-out backwards" }}
     >
       <style>{styles}</style>

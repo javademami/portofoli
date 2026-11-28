@@ -24,7 +24,7 @@ export default function ProductMeta({
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 rounded-2xl border border-white/10 bg-[#11141c] p-4 sm:grid-cols-3">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {items.map((item, i) => (
         <div key={i} className="rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3">
           <p className="text-[11px] uppercase tracking-wider text-zinc-500">{item.label}</p>
