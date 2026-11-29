@@ -15,7 +15,7 @@ export default function SiteHeader({ isSignedIn }: { isSignedIn: boolean }) {
   const t = lang === "fa" ? FA_SITE_T : SITE_T[lang];
   const [open, setOpen] = useState(false);
   const linkClass = "text-zinc-400 hover:text-white transition-colors";
-  const cartLabel = lang === "sv" ? "Varukorg" : "Cart";
+  const cartLabel = lang === "fa" ? "سبد خرید" : lang === "sv" ? "Varukorg" : "Cart";
 
   const links = [
     { href: "/#hero", label: t.nav.home },

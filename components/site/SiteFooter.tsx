@@ -9,12 +9,13 @@ import { FA_SITE_T } from "@/components/site/faStrings";
 const LEGAL = {
   en: { terms: "Terms of Sale", privacy: "Privacy", refund: "Refunds" },
   sv: { terms: "Villkor", privacy: "Integritet", refund: "Återbetalning" },
+  fa: { terms: "شرایط فروش", privacy: "حریم خصوصی", refund: "استرداد وجه" },
 };
 
 export default function SiteFooter() {
   const { lang } = useLang();
   const t = lang === "fa" ? FA_SITE_T : SITE_T[lang];
-  const legal = LEGAL[lang === "fa" ? "en" : lang];
+  const legal = LEGAL[lang];
   const linkClass = "hover:text-white transition-colors";
 
   return (

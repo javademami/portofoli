@@ -17,26 +17,29 @@ type QueuePost = { id: string; text: string; status: string; dueAt: string | nul
 const fmtDate = (d: string | null) =>
   d ? new Date(d).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—";
 
-function PostGroup({ title, rows, empty }: { title: string; rows: QueuePost[]; empty: string }) {
+const STATUS_STYLE: Record<string, string> = {
+  scheduled: "border-amber-400/50 bg-amber-400/15 text-amber-300",
+  sent: "border-emerald-400/50 bg-emerald-400/15 text-emerald-300",
+};
+const STATUS_LABEL: Record<string, string> = { scheduled: "Scheduled", sent: "Sent" };
+
+function PostRow({ p }: { p: QueuePost }) {
+  const isSent = p.status === "sent";
   return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium text-white/70">
-        {title} <span className="text-white/40">({rows.length})</span>
-      </p>
-      {rows.length === 0 ? (
-        <p className="text-sm text-white/40">{empty}</p>
-      ) : (
-        <div className="space-y-2">
-          {rows.map((r) => (
-            <div key={r.id} className="rounded-xl border border-white/10 bg-[#11141c] p-3 text-sm">
-              <p className="line-clamp-2 text-white/90">{r.text || "(no text)"}</p>
-              <p className="mt-1 text-xs text-white/40">
-                {r.status === "sent" ? "Sent" : "Scheduled for"} {fmtDate(r.dueAt ?? r.createdAt)}
-              </p>
-            </div>
-          ))}
-        </div>
-      )}
+    <div className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#11141c] p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0 flex-1">
+        <p className="line-clamp-2 text-sm text-white/90">{p.text || "(no text)"}</p>
+        <p className="mt-1 text-xs text-white/50">
+          {isSent ? "Sent on" : "Goes out on"} {fmtDate(p.dueAt ?? p.createdAt)}
+        </p>
+      </div>
+      <span
+        className={`inline-flex w-fit shrink-0 items-center rounded-full border px-3 py-1 text-xs font-semibold ${
+          STATUS_STYLE[p.status] ?? "border-white/20 text-white/60"
+        }`}
+      >
+        {STATUS_LABEL[p.status] ?? p.status}
+      </span>
     </div>
   );
 }
@@ -72,6 +75,7 @@ export default function SocialPage() {
   const [queue, setQueue] = useState<QueuePost[]>([]);
   const [queueError, setQueueError] = useState("");
   const [loadingQueue, setLoadingQueue] = useState(false);
+  const [filter, setFilter] = useState<"all" | "scheduled" | "sent">("all");
 
   const loadQueue = async () => {
     setLoadingQueue(true);
@@ -86,6 +90,16 @@ export default function SocialPage() {
   useEffect(() => {
     loadQueue();
   }, []);
+
+  // Scheduled posts first (soonest at the top), then sent posts (most recent first).
+  const visibleQueue = queue
+    .filter((p) => filter === "all" || p.status === filter)
+    .sort((a, b) => {
+      if (a.status !== b.status) return a.status === "scheduled" ? -1 : 1;
+      const da = new Date(a.dueAt ?? a.createdAt ?? 0).getTime();
+      const db = new Date(b.dueAt ?? b.createdAt ?? 0).getTime();
+      return a.status === "scheduled" ? da - db : db - da;
+    });
 
   useEffect(() => {
     fetch("/api/buffer/channels")
@@ -336,23 +350,40 @@ export default function SocialPage() {
       </section>
 
       <section className={cardClass}>
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold">Post status</h2>
           <button onClick={loadQueue} disabled={loadingQueue} className={btnClass}>
             {loadingQueue ? "Loading…" : "Refresh"}
           </button>
         </div>
+        <div className="flex flex-wrap gap-2">
+          {(["all", "scheduled", "sent"] as const).map((f) => {
+            const count = f === "all" ? queue.length : queue.filter((p) => p.status === f).length;
+            const label = f === "all" ? "All" : STATUS_LABEL[f];
+            return (
+              <button
+                key={f}
+                type="button"
+                onClick={() => setFilter(f)}
+                className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+                  filter === f
+                    ? "border-amber-400 bg-amber-400 text-black"
+                    : "border-white/15 text-white/70 hover:border-white/40"
+                }`}
+              >
+                {label} ({count})
+              </button>
+            );
+          })}
+        </div>
         {queueError && <p className="text-sm text-red-400">{queueError}</p>}
-        <PostGroup
-          title="Waiting to be sent"
-          rows={queue.filter((p) => p.status === "scheduled")}
-          empty="Nothing in the queue."
-        />
-        <PostGroup
-          title="Sent"
-          rows={queue.filter((p) => p.status === "sent")}
-          empty="No sent posts yet."
-        />
+        <div className="space-y-2">
+          {visibleQueue.length === 0 ? (
+            <p className="text-sm text-white/40">No posts to show.</p>
+          ) : (
+            visibleQueue.map((p) => <PostRow key={p.id} p={p} />)
+          )}
+        </div>
       </section>
 
       <section className={cardClass}>
