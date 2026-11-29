@@ -12,6 +12,34 @@ type Analytics = {
   metrics: Metric[] | null;
 };
 type SendResult = { label: string; ok: boolean; message: string; postId?: string };
+type QueuePost = { id: string; text: string; status: string; dueAt: string | null; createdAt: string | null };
+
+const fmtDate = (d: string | null) =>
+  d ? new Date(d).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—";
+
+function PostGroup({ title, rows, empty }: { title: string; rows: QueuePost[]; empty: string }) {
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-medium text-white/70">
+        {title} <span className="text-white/40">({rows.length})</span>
+      </p>
+      {rows.length === 0 ? (
+        <p className="text-sm text-white/40">{empty}</p>
+      ) : (
+        <div className="space-y-2">
+          {rows.map((r) => (
+            <div key={r.id} className="rounded-xl border border-white/10 bg-[#11141c] p-3 text-sm">
+              <p className="line-clamp-2 text-white/90">{r.text || "(no text)"}</p>
+              <p className="mt-1 text-xs text-white/40">
+                {r.status === "sent" ? "Sent" : "Scheduled for"} {fmtDate(r.dueAt ?? r.createdAt)}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 const inputClass =
   "w-full rounded-lg border border-white/10 bg-[#11141c] px-3 py-2 text-sm text-white outline-none focus:border-amber-400/60";
@@ -41,6 +69,23 @@ export default function SocialPage() {
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [analyticsError, setAnalyticsError] = useState("");
   const [loadingAnalytics, setLoadingAnalytics] = useState(false);
+  const [queue, setQueue] = useState<QueuePost[]>([]);
+  const [queueError, setQueueError] = useState("");
+  const [loadingQueue, setLoadingQueue] = useState(false);
+
+  const loadQueue = async () => {
+    setLoadingQueue(true);
+    setQueueError("");
+    const res = await fetch("/api/buffer/posts");
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) setQueue(data.posts ?? []);
+    else setQueueError(data.error ?? `HTTP ${res.status}`);
+    setLoadingQueue(false);
+  };
+
+  useEffect(() => {
+    loadQueue();
+  }, []);
 
   useEffect(() => {
     fetch("/api/buffer/channels")
@@ -288,6 +333,26 @@ export default function SocialPage() {
             ))}
           </ul>
         )}
+      </section>
+
+      <section className={cardClass}>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-semibold">Post status</h2>
+          <button onClick={loadQueue} disabled={loadingQueue} className={btnClass}>
+            {loadingQueue ? "Loading…" : "Refresh"}
+          </button>
+        </div>
+        {queueError && <p className="text-sm text-red-400">{queueError}</p>}
+        <PostGroup
+          title="Waiting to be sent"
+          rows={queue.filter((p) => p.status === "scheduled")}
+          empty="Nothing in the queue."
+        />
+        <PostGroup
+          title="Sent"
+          rows={queue.filter((p) => p.status === "sent")}
+          empty="No sent posts yet."
+        />
       </section>
 
       <section className={cardClass}>

@@ -185,6 +185,28 @@ export async function getPostAnalytics(postId: string): Promise<PostAnalytics> {
   return data.post;
 }
 
+export type BufferPostRow = {
+  id: string;
+  text: string;
+  status: string;
+  dueAt: string | null;
+  createdAt: string | null;
+};
+
+// Lists posts by status (for example "scheduled" = queued, "sent" = already published).
+export async function listPosts(statuses: string[]): Promise<BufferPostRow[]> {
+  const org = await organizationId();
+  const statusList = statuses.join(", ");
+  const data = await gql<{ posts: { edges: { node: BufferPostRow }[] } }>(
+    `query Posts {
+      posts(input: {organizationId: ${JSON.stringify(org)}, sort: [{field: dueAt, direction: desc}], filter: {status: [${statusList}]}}) {
+        edges { node { id text status dueAt createdAt } }
+      }
+    }`
+  );
+  return data.posts.edges.map((e) => e.node);
+}
+
 export function errorJson(e: unknown) {
   if (e instanceof BufferError) {
     return NextResponse.json({ error: e.message }, { status: e.status });

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import ThemeToggle from "@/components/site/ThemeToggle";
 
 const NAV = [
   { href: "/admin", label: "داشبورد", icon: "◻" },
@@ -101,7 +102,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           >
             منو
           </button>
-          <p className="hidden text-sm text-zinc-500 md:block">پنل مدیریت</p>
+          <div className="flex items-center gap-3">
+            <p className="hidden text-sm text-zinc-500 md:block">پنل مدیریت</p>
+            <ThemeToggle />
+          </div>
         </header>
         <main className="px-6 py-8 md:px-10">{children}</main>
       </div>
