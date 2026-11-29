@@ -28,7 +28,7 @@ const T = {
 
 export default function DashboardHome() {
   const { lang } = useLang();
-  const t = T[lang];
+  const t = T[lang === "fa" ? "en" : lang];
 
   const cards = [
     { href: "/dashboard/purchases", title: t.purchases, desc: t.purchasesDesc },

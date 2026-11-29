@@ -60,7 +60,7 @@ function fmt(d: string, lang: "en" | "sv") {
 
 export default function TicketsPage() {
   const { lang } = useLang();
-  const t = T[lang];
+  const t = T[lang === "fa" ? "en" : lang];
   const router = useRouter();
 
   const [tickets, setTickets] = useState<TicketRow[] | null>(null);
@@ -182,7 +182,7 @@ export default function TicketsPage() {
             <div className="min-w-0">
               <p className="truncate font-medium">{tk.subject}</p>
               <p className="mt-1 text-xs text-zinc-400">
-                {t.lastActivity}: {fmt(tk.lastMessageAt, lang)}
+                {t.lastActivity}: {fmt(tk.lastMessageAt, lang === "fa" ? "en" : lang)}
               </p>
             </div>
             <span className={`shrink-0 rounded-full border px-3 py-1 text-xs ${BADGE[tk.status]}`}>

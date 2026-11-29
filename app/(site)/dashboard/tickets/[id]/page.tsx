@@ -57,7 +57,7 @@ function fmt(d: string, lang: "en" | "sv") {
 
 export default function TicketDetailPage() {
   const { lang } = useLang();
-  const t = T[lang];
+  const t = T[lang === "fa" ? "en" : lang];
   const params = useParams<{ id: string }>();
   const id = params.id;
 
@@ -151,7 +151,7 @@ export default function TicketDetailPage() {
                   }`}
                 >
                   <p className="mb-1 text-xs text-zinc-400">
-                    {mine ? t.you : t.support} · {fmt(m.createdAt, lang)}
+                    {mine ? t.you : t.support} · {fmt(m.createdAt, lang === "fa" ? "en" : lang)}
                   </p>
                   <p className="whitespace-pre-wrap text-sm leading-relaxed">{m.body}</p>
                 </div>
