@@ -55,12 +55,27 @@ export default function NewProductPage() {
     data.set("fileName", file.name);
     data.set("fileFormat", fileExt);
     data.set("fileSize", String(file.size));
-    data.set("file", file);
 
     setSaving(true);
     try {
+      const up = await fetch("/api/admin/products/upload-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fileName: file.name, fileSize: file.size }),
+      });
+      const upJson = await up.json().catch(() => ({}));
+      if (!up.ok) throw new Error(upJson.error || "خطا در آماده‌سازی آپلود");
+
+      const put = await fetch(upJson.signedUrl, {
+        method: "PUT",
+        headers: { "Content-Type": file.type || "application/octet-stream" },
+        body: file,
+      });
+      if (!put.ok) throw new Error("آپلود فایل ناموفق بود");
+
+      data.set("fileKey", upJson.key);
       const res = await fetch("/api/admin/products", { method: "POST", body: data });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({ error: "پاسخ نامعتبر از سرور" }));
       if (!res.ok) throw new Error(json.error || "خطا در ذخیره");
       router.push("/admin/products");
     } catch (err) {

@@ -38,28 +38,40 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "قیمت باید بیشتر از صفر باشد" }, { status: 400 });
   }
 
+  const presetKey = String(data.get("fileKey") ?? "");
   const file = data.get("file");
-  if (!(file instanceof File) || file.size === 0) {
-    return NextResponse.json({ error: "فایل محصول الزامی است" }, { status: 400 });
-  }
-  if (file.size > MAX_FILE_BYTES) {
-    return NextResponse.json({ error: "حجم فایل بیشتر از ۵۰ مگابایت است" }, { status: 400 });
+  let key = presetKey;
+
+  if (presetKey) {
+    // File was already uploaded directly to storage via /api/admin/products/upload-url
+    if (!/^products\/\d+-[0-9a-f-]{36}\.[a-z0-9]{1,10}$/i.test(presetKey)) {
+      return NextResponse.json({ error: "fileKey نامعتبر است" }, { status: 400 });
+    }
+  } else {
+    if (!(file instanceof File) || file.size === 0) {
+      return NextResponse.json({ error: "فایل محصول الزامی است" }, { status: 400 });
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      return NextResponse.json({ error: "حجم فایل بیشتر از ۵۰ مگابایت است" }, { status: 400 });
+    }
   }
 
   const givenSlug = String(data.get("slug") ?? "").trim() || undefined;
   const slug = makeSlug(title, givenSlug);
 
-  const ext = (file.name.split(".").pop() || "bin").replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 10) || "bin";
-  const key = `products/${Date.now()}-${randomUUID()}.${ext}`;
-
-  const { error: uploadError } = await supabaseAdmin.storage
-    .from(BUCKET)
-    .upload(key, Buffer.from(await file.arrayBuffer()), {
-      contentType: file.type || "application/octet-stream",
-      upsert: false,
-    });
-  if (uploadError) {
-    return NextResponse.json({ error: "آپلود فایل ناموفق بود" }, { status: 500 });
+  if (!presetKey) {
+    const ext = (file instanceof File ? file.name : "").split(".").pop() || "bin";
+    const safeExt = ext.replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 10) || "bin";
+    key = `products/${Date.now()}-${randomUUID()}.${safeExt}`;
+    const { error: uploadError } = await supabaseAdmin.storage
+      .from(BUCKET)
+      .upload(key, Buffer.from(await (file as File).arrayBuffer()), {
+        contentType: (file as File).type || "application/octet-stream",
+        upsert: false,
+      });
+    if (uploadError) {
+      return NextResponse.json({ error: "آپلود فایل ناموفق بود" }, { status: 500 });
+    }
   }
 
   await connectDB();
@@ -75,9 +87,9 @@ export async function POST(req: Request) {
       faq: toFaq(data.get("faq")),
       collection: /^[a-f0-9]{24}$/i.test(String(data.get("collection") || "")) ? String(data.get("collection")) : null,
       fileKey: key,
-      fileName: String(data.get("fileName") || file.name).slice(0, 255),
-      fileFormat: String(data.get("fileFormat") || ext).slice(0, 20),
-      fileSize: Number(data.get("fileSize")) || file.size,
+      fileName: String(data.get("fileName") || (file instanceof File ? file.name : "file")).slice(0, 255),
+      fileFormat: String(data.get("fileFormat") || key.split(".").pop() || "bin").slice(0, 20),
+      fileSize: Number(data.get("fileSize")) || (file instanceof File ? file.size : 0),
       published: data.get("published") === "true", demoUrl: String(data.get("demoUrl") || "").trim().slice(0, 500),
     });
     return NextResponse.json({ id: String(product._id), slug: product.slug }, { status: 201 });
