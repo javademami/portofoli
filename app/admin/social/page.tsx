@@ -12,7 +12,15 @@ type Analytics = {
   metrics: Metric[] | null;
 };
 type SendResult = { label: string; ok: boolean; message: string; postId?: string };
-type QueuePost = { id: string; text: string; status: string; dueAt: string | null; createdAt: string | null };
+type QueuePost = {
+  id: string;
+  text: string;
+  status: string;
+  dueAt: string | null;
+  sentAt: string | null;
+  createdAt: string | null;
+  channelService: string;
+};
 
 const fmtDate = (d: string | null) =>
   d ? new Date(d).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—";
@@ -23,14 +31,44 @@ const STATUS_STYLE: Record<string, string> = {
 };
 const STATUS_LABEL: Record<string, string> = { scheduled: "Scheduled", sent: "Sent" };
 
+// Network badge: brand color, short mark and name. Unknown networks fall back to their id.
+const SERVICE_META: Record<string, { name: string; mark: string; color: string }> = {
+  facebook: { name: "Facebook", mark: "f", color: "bg-[#1877F2]" },
+  instagram: { name: "Instagram", mark: "IG", color: "bg-gradient-to-br from-[#F58529] via-[#DD2A7B] to-[#8134AF]" },
+  linkedin: { name: "LinkedIn", mark: "in", color: "bg-[#0A66C2]" },
+  twitter: { name: "X", mark: "X", color: "bg-zinc-900 border border-white/25" },
+  x: { name: "X", mark: "X", color: "bg-zinc-900 border border-white/25" },
+  threads: { name: "Threads", mark: "@", color: "bg-zinc-800 border border-white/25" },
+  tiktok: { name: "TikTok", mark: "TT", color: "bg-zinc-900 border border-white/25" },
+  pinterest: { name: "Pinterest", mark: "P", color: "bg-[#E60023]" },
+  youtube: { name: "YouTube", mark: "▶", color: "bg-[#FF0000]" },
+  bluesky: { name: "Bluesky", mark: "B", color: "bg-[#0085FF]" },
+  mastodon: { name: "Mastodon", mark: "M", color: "bg-[#6364FF]" },
+};
+
+function ServiceBadge({ service }: { service: string }) {
+  const meta = SERVICE_META[service.toLowerCase()] ?? { name: service, mark: service.charAt(0).toUpperCase(), color: "bg-zinc-700" };
+  return (
+    <span className="inline-flex items-center gap-2 text-xs font-medium text-white/80">
+      <span className={`flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[10px] font-bold text-white ${meta.color}`}>
+        {meta.mark}
+      </span>
+      {meta.name}
+    </span>
+  );
+}
+
 function PostRow({ p }: { p: QueuePost }) {
   const isSent = p.status === "sent";
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#11141c] p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 flex-1">
+        <div className="mb-2">
+          <ServiceBadge service={p.channelService} />
+        </div>
         <p className="line-clamp-2 text-sm text-white/90">{p.text || "(no text)"}</p>
         <p className="mt-1 text-xs text-white/50">
-          {isSent ? "Sent on" : "Goes out on"} {fmtDate(p.dueAt ?? p.createdAt)}
+          {isSent ? "Sent on" : "Goes out on"} {fmtDate(isSent ? (p.sentAt ?? p.dueAt) : (p.dueAt ?? p.createdAt))}
         </p>
       </div>
       <span

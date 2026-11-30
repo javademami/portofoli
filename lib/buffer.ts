@@ -190,7 +190,9 @@ export type BufferPostRow = {
   text: string;
   status: string;
   dueAt: string | null;
+  sentAt: string | null;
   createdAt: string | null;
+  channelService: string;
 };
 
 // Lists posts by status (for example "scheduled" = queued, "sent" = already published).
@@ -200,7 +202,7 @@ export async function listPosts(statuses: string[]): Promise<BufferPostRow[]> {
   const data = await gql<{ posts: { edges: { node: BufferPostRow }[] } }>(
     `query Posts {
       posts(input: {organizationId: ${JSON.stringify(org)}, sort: [{field: dueAt, direction: desc}], filter: {status: [${statusList}]}}) {
-        edges { node { id text status dueAt createdAt } }
+        edges { node { id text status dueAt sentAt createdAt channelService } }
       }
     }`
   );
